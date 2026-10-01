@@ -2,24 +2,25 @@
 
 # STAGE 1: Builder
 FROM alpine:3.24 AS builder
-RUN apk add --no-cache curl unzip 7zip dos2unix
 
 WORKDIR /build
 
-# Download and extract Hytale Downloader
-RUN curl -L -o hytale.zip https://downloader.hytale.com/hytale-downloader.zip && \
-    7z x hytale.zip -y -o./hytale -mmt=on && \
+# 1. Download and extract Hytale Downloader
+RUN --mount=type=cache,target=/var/cache/apk \
+    apk add curl unzip dos2unix && \
+    curl -L -o hytale.zip https://downloader.hytale.com/hytale-downloader.zip && \
+    unzip -o -q hytale.zip -d hytale && \
     mv ./hytale/hytale-downloader-linux-amd64 ./hytale-downloader && \
     chmod +x ./hytale-downloader && rm -rf hytale hytale.zip
 
-# Prepare scripts
+# 2. Prepare Scripts (fixing line endings and permissions)
 COPY scripts/ ./scripts/
 COPY entrypoint.sh .
 RUN find scripts -type f -name "*.sh" -exec dos2unix {} + && \
     dos2unix entrypoint.sh && chmod -R +x scripts && chmod +x entrypoint.sh
 
 # STAGE 2: Final Runtime
-FROM bellsoft/liberica-openjre-alpine-musl:25.0.3-11
+FROM bellsoft/liberica-openjre-alpine-musl:25 AS runtime
 
 # Build arguments for customizable UID/GID
 ARG UID=1000
@@ -54,13 +55,17 @@ ENV USER=container \
     DEBUG=FALSE
 
 # Install dependencies
-RUN apk add --no-cache tini su-exec curl iproute2 ca-certificates tzdata jq libc6-compat libstdc++ gcompat 7zip coreutils
+RUN --mount=type=cache,target=/var/cache/apk \
+    apk add \
+    tini su-exec curl iproute2-ss ca-certificates tzdata jq \
+    libc6-compat libstdc++ gcompat coreutils
 
 # Install QEMU static binary for x86_64 emulation (host must register binfmt)
 ARG TARGETARCH
-RUN if [ "$TARGETARCH" = "arm64" ]; then \
+RUN --mount=type=cache,target=/var/cache/apk \
+    if [ "$TARGETARCH" = "arm64" ]; then \
         echo "[INFO] Detected ARM64, installing QEMU static binary for x86_64 emulation..."; \
-        apk add --no-cache qemu-x86_64 && \
+        apk add qemu-x86_64 && \
         # Verify QEMU is installed and accessible
         which qemu-x86_64-static || which qemu-x86_64 || { echo "ERROR: QEMU not found"; exit 1; }; \
     else \
@@ -94,7 +99,6 @@ COPY --from=builder --chown=${USER}:${USER} /build/scripts/ /usr/local/bin/scrip
 COPY --from=builder --chown=${USER}:${USER} /build/entrypoint.sh /entrypoint.sh
 
 # Create QEMU wrapper for hytale-downloader on ARM64
-ARG TARGETARCH
 RUN if [ "$TARGETARCH" = "arm64" ]; then \
         QEMU_BIN=$(which qemu-x86_64-static || which qemu-x86_64) && \
         echo '#!/bin/sh' > /usr/local/bin/hytale-downloader && \
