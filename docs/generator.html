@@ -349,9 +349,9 @@ description: "Solve common Hytale server container issues — authentication loo
       var isAdvanced = state.advancedMode === "true";
       container.querySelectorAll("[data-expert-field]").forEach(function (el) {
         if (isAdvanced) {
-          el.style.display = "";
+          el.classList.add("hidden");
         } else {
-          el.style.display = "none";
+          el.classList.remove("hidden");
         }
       });
 
