@@ -21,6 +21,10 @@ description: "Solve common Hytale server container issues — authentication loo
       <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>
       Reset
     </button>
+    <label class="self-start sm:self-auto flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 transition cursor-pointer select-none">
+      <input type="checkbox" id="hcg-advanced-mode-checkbox" class="rounded text-[#4593fb] focus:ring-[#4593fb] w-3.5 h-3.5 cursor-pointer" />
+      <span>Advanced Mode</span>
+    </label>
   </div>
 
   <form
@@ -46,15 +50,15 @@ description: "Solve common Hytale server container issues — authentication loo
           class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors whitespace-nowrap cursor-pointer">
           Gameplay
         </button>
-        <button type="button" data-tab="network"
+        <button type="button" data-tab="network" data-expert="true"
           hx-get="?tab=network" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
           class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors whitespace-nowrap cursor-pointer">
-          Network & QUIC
+          Network
         </button>
-        <button type="button" data-tab="storage"
+        <button type="button" data-tab="storage" data-expert="true"
           hx-get="?tab=storage" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
           class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors whitespace-nowrap cursor-pointer">
-          Storage & Backups
+          Backups
         </button>
       </div>
 
@@ -102,7 +106,7 @@ description: "Solve common Hytale server container issues — authentication loo
           <input type="text" name="serverName"
             class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
         </div>
-        <div>
+        <div data-expert-field="true">
           <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Production or Testing</label>
           <select name="prod"
             class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
@@ -112,7 +116,7 @@ description: "Solve common Hytale server container issues — authentication loo
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
+        <div data-expert-field="true">
           <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">DEBUG</label>
           <select name="debug"
             class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
@@ -151,7 +155,7 @@ description: "Solve common Hytale server container issues — authentication loo
           <input type="text" name="motd" placeholder="(Empty)"
             class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
         </div>
-        <div>
+        <div data-expert-field="true">
           <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Patchline</label>
           <select name="patchline"
             class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
@@ -160,7 +164,7 @@ description: "Solve common Hytale server container issues — authentication loo
           </select>
         </div>
       </div>
-      <div>
+      <div data-expert-field="true">
         <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Authentication Mode</label>
         <select name="authMode"
           class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
@@ -173,7 +177,7 @@ description: "Solve common Hytale server container issues — authentication loo
 
   <template id="hcg-tpl-gameplay">
     <div class="space-y-4">
-      <div>
+      <div data-expert-field="true">
         <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Container Name</label>
         <input type="text" name="containerName"
           class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
@@ -184,7 +188,7 @@ description: "Solve common Hytale server container issues — authentication loo
           <input type="number" name="maxPlayers" min="1" max="500"
             class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
         </div>
-        <div>
+        <div data-expert-field="true">
           <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Restart Policy</label>
           <select name="restartPolicy"
             class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
@@ -207,7 +211,7 @@ description: "Solve common Hytale server container issues — authentication loo
             <option value="16G">16 GB</option>
           </select>
         </div>
-        <div>
+        <div data-expert-field="true">
           <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">JVM Flags</label>
           <input type="text" name="javaArgs"
             class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
@@ -286,6 +290,7 @@ description: "Solve common Hytale server container issues — authentication loo
 
     var DEFAULTS = {
       tab: "general",
+      advancedMode: "false",
       serverName: "My Hytale Server",
       prod: "false",
       debug: "FALSE",
@@ -341,6 +346,15 @@ description: "Solve common Hytale server container issues — authentication loo
       container.innerHTML = "";
       container.appendChild(tpl.content.cloneNode(true));
 
+      var isAdvanced = state.advancedMode === "true";
+      container.querySelectorAll("[data-expert-field]").forEach(function (el) {
+        if (isAdvanced) {
+          el.style.display = "none";
+        } else {
+          el.style.display = "";
+        }
+      });
+
       container.querySelectorAll("input, select").forEach(function (el) {
         if (el.name && el.name in state) {
           el.value = state[el.name];
@@ -349,6 +363,13 @@ description: "Solve common Hytale server container issues — authentication loo
 
       root.querySelector("#hcg-active-tab-input").value = tabName;
       root.querySelectorAll(".hcg-tab-btn").forEach(function (btn) {
+        var isExpertTab = btn.dataset.expert === "true";
+        if (isExpertTab && isAdvanced) {
+          btn.style.display = "none";
+        } else {
+          btn.style.display = "";
+        }
+
         var active = btn.dataset.tab === tabName;
         btn.classList.toggle("border-[#4593fb]", active);
         btn.classList.toggle("text-[#4593fb]", active);
@@ -472,6 +493,8 @@ description: "Solve common Hytale server container issues — authentication loo
 
     root.querySelector("#hcg-reset-btn").addEventListener("click", function () {
       state = Object.assign({}, DEFAULTS);
+      var advCheckbox = root.querySelector("#hcg-advanced-mode-checkbox");
+      if (advCheckbox) advCheckbox.checked = false;
       renderTab(state.tab);
       updateUrlState();
       renderComposeOutput();
@@ -502,6 +525,20 @@ description: "Solve common Hytale server container issues — authentication loo
       a.remove();
       URL.revokeObjectURL(url);
     });
+
+    var advCheckbox = root.querySelector("#hcg-advanced-mode-checkbox");
+    if (advCheckbox) {
+      advCheckbox.checked = state.advancedMode === "true";
+      advCheckbox.addEventListener("change", function () {
+        state.advancedMode = advCheckbox.checked ? "true" : "false";
+        if (state.advancedMode === "true" && (state.tab === "network" || state.tab === "storage")) {
+          state.tab = "general";
+        }
+        renderTab(state.tab);
+        updateUrlState();
+        renderComposeOutput();
+      });
+    }
 
     renderTab(state.tab);
     renderComposeOutput();
