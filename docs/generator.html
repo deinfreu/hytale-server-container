@@ -23,7 +23,7 @@ description: "Solve common Hytale server container issues — authentication loo
     </button>
     <label class="self-start sm:self-auto flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 transition cursor-pointer select-none">
       <input type="checkbox" id="hcg-advanced-mode-checkbox" class="rounded text-[#4593fb] focus:ring-[#4593fb] w-3.5 h-3.5 cursor-pointer" />
-      <span>Advanced Mode</span>
+      <span>Advanced</span>
     </label>
   </div>
 
@@ -349,9 +349,9 @@ description: "Solve common Hytale server container issues — authentication loo
       var isAdvanced = state.advancedMode === "true";
       container.querySelectorAll("[data-expert-field]").forEach(function (el) {
         if (isAdvanced) {
-          el.style.display = "none";
-        } else {
           el.style.display = "";
+        } else {
+          el.style.display = "none";
         }
       });
 
