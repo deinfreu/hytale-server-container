@@ -18,7 +18,7 @@ description: "Solve common Hytale server container issues — authentication loo
       type="button"
       id="hcg-reset-btn"
       class="self-start sm:self-auto text-xs font-medium px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 transition cursor-pointer">
-      Reset Defaults
+      Reset
     </button>
   </div>
 
@@ -37,23 +37,23 @@ description: "Solve common Hytale server container issues — authentication loo
       <div class="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800 mb-5 -mx-2 px-2" role="tablist">
         <button type="button" data-tab="general"
           hx-get="?tab=general" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
-          class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 transition-colors whitespace-nowrap cursor-pointer">
-          1. General
+          class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-[#4593fb] text-[#4593fb] dark:text-[#4593fb] transition-colors whitespace-nowrap cursor-pointer">
+          General
         </button>
         <button type="button" data-tab="gameplay"
           hx-get="?tab=gameplay" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
           class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors whitespace-nowrap cursor-pointer">
-          2. Gameplay
+          Gameplay
         </button>
         <button type="button" data-tab="network"
           hx-get="?tab=network" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
           class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors whitespace-nowrap cursor-pointer">
-          3. Network & QUIC
+          Network & QUIC
         </button>
         <button type="button" data-tab="storage"
           hx-get="?tab=storage" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
           class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors whitespace-nowrap cursor-pointer">
-          4. Storage & Backups
+          Storage & Backups
         </button>
       </div>
 
@@ -80,7 +80,7 @@ description: "Solve common Hytale server container issues — authentication loo
           <button
             type="button"
             id="hcg-download-btn"
-            class="text-xs font-medium px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer">
+            class="text-xs font-medium px-3 py-1.5 rounded-md bg-[#4593fb] hover:opacity-90 text-white transition cursor-pointer">
             Download
           </button>
         </div>
@@ -94,21 +94,108 @@ description: "Solve common Hytale server container issues — authentication loo
     <div class="space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Container Name</label>
-          <input type="text" name="containerName"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Server Name</label>
+          <input type="text" name="serverName"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Image Tag</label>
-          <input type="text" name="imageTag"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Production or Testing</label>
+          <select name="prod"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
+            <option value="false">Testing (PROD=FALSE)</option>
+            <option value="true">Production (PROD=TRUE)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">DEBUG</label>
+          <select name="debug"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
+            <option value="FALSE">FALSE (Default)</option>
+            <option value="TRUE">TRUE (Verbose logging & diagnostics)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Docker Image Tag</label>
+          <select name="imageTag"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
+            <option value="latest">latest</option>
+            <option value="1.0.0">1.0.0</option>
+            <option value="alpine-latest">alpine-latest</option>
+            <option value="alpine-1.1.0">alpine-1.1.0</option>
+            <option value="alpine-liberica">alpine-liberica</option>
+            <option value="alpine-liberica-1.1.0">alpine-liberica-1.1.0</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Max View Radius</label>
+          <input type="number" name="viewDistance" min="4" max="32"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Server Password</label>
+          <input type="text" name="password" placeholder="(Empty)"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Message of the Day (MOTD)</label>
+          <input type="text" name="motd" placeholder="(Empty)"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Patchline</label>
+          <select name="patchline"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
+            <option value="release">release</option>
+            <option value="pre-release">pre-release</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Authentication Mode</label>
+        <select name="authMode"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
+          <option value="authenticated">authenticated</option>
+          <option value="offline">offline</option>
+        </select>
+      </div>
+    </div>
+  </template>
+
+  <template id="hcg-tpl-gameplay">
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Container Name</label>
+        <input type="text" name="containerName"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Max Players</label>
+          <input type="number" name="maxPlayers" min="1" max="500"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Restart Policy</label>
+          <select name="restartPolicy"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
+            <option value="unless-stopped">unless-stopped</option>
+            <option value="always">always</option>
+            <option value="on-failure">on-failure</option>
+            <option value="no">no</option>
+          </select>
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Memory Allocation</label>
           <select name="memory"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none">
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
             <option value="4G">4 GB</option>
             <option value="6G">6 GB</option>
             <option value="8G">8 GB (Recommended)</option>
@@ -117,55 +204,10 @@ description: "Solve common Hytale server container issues — authentication loo
           </select>
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Restart Policy</label>
-          <select name="restartPolicy"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none">
-            <option value="unless-stopped">unless-stopped</option>
-            <option value="always">always</option>
-            <option value="on-failure">on-failure</option>
-            <option value="no">no</option>
-          </select>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">JVM Flags</label>
+          <input type="text" name="javaArgs"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
         </div>
-      </div>
-      <div>
-        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">JVM Flags</label>
-        <input type="text" name="javaArgs"
-          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
-      </div>
-    </div>
-  </template>
-
-  <template id="hcg-tpl-gameplay">
-    <div class="space-y-4">
-      <div>
-        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Server Name</label>
-        <input type="text" name="serverName"
-          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
-      </div>
-      <div>
-        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">MOTD (Message of the Day)</label>
-        <input type="text" name="motd"
-          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Max Players</label>
-          <input type="number" name="maxPlayers" min="1" max="500"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">View Distance (Chunks)</label>
-          <input type="number" name="viewDistance" min="4" max="32"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
-        </div>
-      </div>
-      <div>
-        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Authentication Mode</label>
-        <select name="authMode"
-          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none">
-          <option value="authenticated">Authenticated (Default)</option>
-          <option value="offline">Offline / LAN</option>
-        </select>
       </div>
     </div>
   </template>
@@ -240,17 +282,21 @@ description: "Solve common Hytale server container issues — authentication loo
 
     var DEFAULTS = {
       tab: "general",
-      containerName: "hytale-server",
+      serverName: "My Hytale Server",
+      prod: "false",
+      debug: "FALSE",
       imageTag: "latest",
+      viewDistance: "32",
+      password: "",
+      motd: "",
+      patchline: "release",
+      authMode: "authenticated",
+      containerName: "hytale-server",
+      maxPlayers: "100",
       restartPolicy: "unless-stopped",
       memory: "8G",
-      javaArgs: "-XX:+UseG1GC",
-      serverName: "My Hytale Server",
-      motd: "Welcome to Hytale!",
+      javaArgs: "-XX:MaxRAMPercentage=75.0",
       port: "5520",
-      maxPlayers: "20",
-      viewDistance: "16",
-      authMode: "authenticated",
       dataPath: "./hytale-data",
       timezone: "Europe/Amsterdam",
       uid: "1000",
@@ -300,9 +346,9 @@ description: "Solve common Hytale server container issues — authentication loo
       root.querySelector("#hcg-active-tab-input").value = tabName;
       root.querySelectorAll(".hcg-tab-btn").forEach(function (btn) {
         var active = btn.dataset.tab === tabName;
-        btn.classList.toggle("border-indigo-500", active);
-        btn.classList.toggle("text-indigo-600", active);
-        btn.classList.toggle("dark:text-indigo-400", active);
+        btn.classList.toggle("border-[#4593fb]", active);
+        btn.classList.toggle("text-[#4593fb]", active);
+        btn.classList.toggle("dark:text-[#4593fb]", active);
         btn.classList.toggle("border-transparent", !active);
         btn.classList.toggle("text-slate-500", !active);
         btn.classList.toggle("dark:text-slate-400", !active);
@@ -343,11 +389,20 @@ description: "Solve common Hytale server container issues — authentication loo
         '      MEMORY: "' + state.memory + '"',
         "      JVM_ARGS: " + escapeYamlStr(state.javaArgs),
         "      SERVER_NAME: " + escapeYamlStr(state.serverName),
-        "      MOTD: " + escapeYamlStr(state.motd),
-        '      MAX_PLAYERS: "' + state.maxPlayers + '"',
-        '      VIEW_DISTANCE: "' + state.viewDistance + '"',
+        "      PROD: " + escapeYamlStr(state.prod),
+        "      DEBUG: " + escapeYamlStr(state.debug),
+        "      HYTALE_PATCHLINE: " + escapeYamlStr(state.patchline),
+        "      HYTALE_MAX_VIEW_RADIUS: " + escapeYamlStr(state.viewDistance),
+        '      HYTALE_MAX_PLAYERS: "' + state.maxPlayers + '"',
         "      AUTH_MODE: " + escapeYamlStr(state.authMode)
       ];
+
+      if (state.password && state.password.trim() !== "") {
+        lines.push("      HYTALE_PASSWORD: " + escapeYamlStr(state.password));
+      }
+      if (state.motd && state.motd.trim() !== "") {
+        lines.push("      HYTALE_MOTD: " + escapeYamlStr(state.motd));
+      }
 
       if (state.enableBackup === "true") {
         lines.push('      ENABLE_BACKUP: "true"');
