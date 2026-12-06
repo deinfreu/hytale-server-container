@@ -45,16 +45,6 @@ description: "Solve common Hytale server container issues — authentication loo
           class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-[#4593fb] text-[#4593fb] dark:text-[#4593fb] transition-colors whitespace-nowrap cursor-pointer">
           General
         </button>
-        <button type="button" data-tab="gameplay"
-          hx-get="?tab=gameplay" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
-          class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors whitespace-nowrap cursor-pointer">
-          Gameplay
-        </button>
-        <button type="button" data-tab="network" data-expert="true"
-          hx-get="?tab=network" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
-          class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors whitespace-nowrap cursor-pointer">
-          Network
-        </button>
         <button type="button" data-tab="storage" data-expert="true"
           hx-get="?tab=storage" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
           class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors whitespace-nowrap cursor-pointer">
@@ -100,69 +90,61 @@ description: "Solve common Hytale server container issues — authentication loo
 
   <template id="hcg-tpl-general">
     <div class="space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Server Name</label>
-          <input type="text" name="serverName"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
-        </div>
-        <div data-expert-field="true">
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Production or Testing</label>
-          <select name="prod"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
-            <option value="false">Testing (PROD=FALSE)</option>
-            <option value="true">Production (PROD=TRUE)</option>
-          </select>
-        </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Server Name</label>
+        <input type="text" name="serverName"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div data-expert-field="true">
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">DEBUG</label>
-          <select name="debug"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
-            <option value="FALSE">FALSE (Default)</option>
-            <option value="TRUE">TRUE (Verbose logging & diagnostics)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Docker Image Tag</label>
-          <select name="imageTag"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
-            <option value="latest">latest</option>
-            <option value="1.0.0">1.0.0</option>
-            <option value="alpine-latest">alpine-latest</option>
-            <option value="alpine-1.1.0">alpine-1.1.0</option>
-            <option value="alpine-liberica">alpine-liberica</option>
-            <option value="alpine-liberica-1.1.0">alpine-liberica-1.1.0</option>
-          </select>
-        </div>
+      <div data-expert-field="true">
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Production or Testing</label>
+        <select name="prod"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
+          <option value="false">Testing (PROD=FALSE)</option>
+          <option value="true">Production (PROD=TRUE)</option>
+        </select>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Max View Radius</label>
-          <input type="number" name="viewDistance" min="4" max="32"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Server Password</label>
-          <input type="text" name="password" placeholder="(Empty)"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
-        </div>
+      <div data-expert-field="true">
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">DEBUG</label>
+        <select name="debug"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
+          <option value="FALSE">FALSE (Default)</option>
+          <option value="TRUE">TRUE (Verbose logging & diagnostics)</option>
+        </select>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Message of the Day (MOTD)</label>
-          <input type="text" name="motd" placeholder="(Empty)"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
-        </div>
-        <div data-expert-field="true">
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Patchline</label>
-          <select name="patchline"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
-            <option value="release">release</option>
-            <option value="pre-release">pre-release</option>
-          </select>
-        </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Docker Image Tag</label>
+        <select name="imageTag"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
+          <option value="latest">latest</option>
+          <option value="1.0.0">1.0.0</option>
+          <option value="alpine-latest">alpine-latest</option>
+          <option value="alpine-1.1.0">alpine-1.1.0</option>
+          <option value="alpine-liberica">alpine-liberica</option>
+          <option value="alpine-liberica-1.1.0">alpine-liberica-1.1.0</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Max View Radius</label>
+        <input type="number" name="viewDistance" min="4" max="32"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Server Password</label>
+        <input type="text" name="password" placeholder="(Empty)"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Message of the Day (MOTD)</label>
+        <input type="text" name="motd" placeholder="(Empty)"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
+      </div>
+      <div data-expert-field="true">
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Patchline</label>
+        <select name="patchline"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
+          <option value="release">release</option>
+          <option value="pre-release">pre-release</option>
+        </select>
       </div>
       <div data-expert-field="true">
         <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Authentication Mode</label>
@@ -171,79 +153,6 @@ description: "Solve common Hytale server container issues — authentication loo
           <option value="authenticated">authenticated</option>
           <option value="offline">offline</option>
         </select>
-      </div>
-    </div>
-  </template>
-
-  <template id="hcg-tpl-gameplay">
-    <div class="space-y-4">
-      <div data-expert-field="true">
-        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Container Name</label>
-        <input type="text" name="containerName"
-          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Max Players</label>
-          <input type="number" name="maxPlayers" min="1" max="500"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
-        </div>
-        <div data-expert-field="true">
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Restart Policy</label>
-          <select name="restartPolicy"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
-            <option value="unless-stopped">unless-stopped</option>
-            <option value="always">always</option>
-            <option value="on-failure">on-failure</option>
-            <option value="no">no</option>
-          </select>
-        </div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Memory Allocation</label>
-          <select name="memory"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none">
-            <option value="4G">4 GB</option>
-            <option value="6G">6 GB</option>
-            <option value="8G">8 GB (Recommended)</option>
-            <option value="12G">12 GB</option>
-            <option value="16G">16 GB</option>
-          </select>
-        </div>
-        <div data-expert-field="true">
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">JVM Flags</label>
-          <input type="text" name="javaArgs"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#4593fb] focus:outline-none" />
-        </div>
-      </div>
-    </div>
-  </template>
-
-  <template id="hcg-tpl-network">
-    <div class="space-y-4">
-      <div>
-        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">External UDP Port (QUIC)</label>
-        <input type="number" name="port" min="1024" max="65535"
-          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-0">Hytale uses QUIC over UDP (default port 5520). Ensure UDP is forwarded in your firewall.</p>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">PUID (User ID)</label>
-          <input type="number" name="uid"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">PGID (Group ID)</label>
-          <input type="number" name="gid"
-            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
-        </div>
-      </div>
-      <div>
-        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Timezone (TZ)</label>
-        <input type="text" name="timezone"
-          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
       </div>
     </div>
   </template>
@@ -257,13 +166,13 @@ description: "Solve common Hytale server container issues — authentication loo
       </div>
       <div>
         <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Automated Backups</label>
-        <select name="enableBackup"
+        <select name="enableBackup" id="hcg-enable-backup-select"
           class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none">
           <option value="true">Enabled</option>
           <option value="false">Disabled</option>
         </select>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div id="hcg-backup-options-container" class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Backup Interval</label>
           <input type="text" name="backupInterval" placeholder="e.g. 6h"
@@ -360,6 +269,20 @@ description: "Solve common Hytale server container issues — authentication loo
           el.value = state[el.name];
         }
       });
+
+      var backupSelect = container.querySelector("#hcg-enable-backup-select");
+      var backupOpts = container.querySelector("#hcg-backup-options-container");
+      if (backupSelect && backupOpts) {
+        function updateBackupOptionsVisibility() {
+          if (backupSelect.value === "true") {
+            backupOpts.classList.remove("hidden");
+          } else {
+            backupOpts.classList.add("hidden");
+          }
+        }
+        updateBackupOptionsVisibility();
+        backupSelect.addEventListener("change", updateBackupOptionsVisibility);
+      }
 
       root.querySelector("#hcg-active-tab-input").value = tabName;
       root.querySelectorAll(".hcg-tab-btn").forEach(function (btn) {
@@ -531,7 +454,7 @@ description: "Solve common Hytale server container issues — authentication loo
       advCheckbox.checked = state.advancedMode === "true";
       advCheckbox.addEventListener("change", function () {
         state.advancedMode = advCheckbox.checked ? "true" : "false";
-        if (state.advancedMode === "true" && (state.tab === "network" || state.tab === "storage")) {
+        if (state.advancedMode === "true" && state.tab === "storage") {
           state.tab = "general";
         }
         renderTab(state.tab);
