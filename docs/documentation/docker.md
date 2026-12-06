@@ -22,6 +22,7 @@ The Hytale server container is highly configurable through environment variables
 | `JAVA_ARGS`                   | Flags for the JVM. Setting it replaces the default entirely (e.g. `-Xmx6G`)                             | `-XX:MaxRAMPercentage=75.0` |
 | `NO_COLOR`                    | Set to `TRUE` for plain-text logs (journald, log collectors)                                            | `FALSE`    |
 | `RUN_AUTO_AUTH`               | Set to `FALSE` to disable the automatic `/auth login device` on first boot                             | `TRUE`     |
+| `HYTALE_PATCHLINE`            | Hytale download patchline option (`release` or `pre-release`)                                           | `release`  |
 | `HYTALE_TARGET_VERSION`       | Hytale release the image was built for (set by CI, shown at boot next to the installed version)        | `(image)`  |
 | `HYTALE_DOWNLOADER_DIR`       | Where Hypixel's downloader is installed on first use (keep it in the data volume)                       | `/home/container/.hytale-downloader` |
 | `HYTALE_STOP_COMMAND`         | Console command sent on `docker stop` / `systemctl stop` so the world is saved before exit              | `/stop`    |

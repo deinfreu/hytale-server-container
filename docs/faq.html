@@ -93,17 +93,40 @@ description: "Solve common Hytale server container issues — authentication loo
 <details>
   <summary>
     <h4 style="display: inline-block">
-      How can I download the "pre-release" server version?
+      How do I check for updates, switch patchlines, and apply updates using commands?
     </h4>
   </summary>
 
   <p>
-    You can download the "pre-release" patchline by using the following flag in your docker container:
+    You can manage updates directly using the update commands inside your server console or terminal:
   </p>
 
-  <pre><code>HYTALE_PATCHLINE: "pre-release"</code></pre>
+  <ol>
+    <li>
+      <p>Check for available updates:</p>
+      <pre><code>/update check</code></pre>
+    </li>
 
-  <p>You can also run the update through the server if you follow the instructions on [this]({% link documentation/hytale.md %}) page.</p>
+    <li>
+      <p>Switch to a different patchline (e.g., pre-release):</p>
+      <pre><code>/update patchline pre-release</code></pre>
+    </li>
+
+    <li>
+      <p>Check for updates again on the newly selected patchline:</p>
+      <pre><code>/update check</code></pre>
+    </li>
+
+    <li>
+      <p>Download the available update:</p>
+      <pre><code>/update download</code></pre>
+    </li>
+
+    <li>
+      <p>Apply the downloaded update:</p>
+      <pre><code>/update apply --confirm</code></pre>
+    </li>
+  </ol>
 </details>
 
 <hr />
