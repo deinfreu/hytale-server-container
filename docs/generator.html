@@ -1,0 +1,450 @@
+---
+layout: default
+title: "Generator"
+nav_order: 7
+description: "Solve common Hytale server container issues — authentication loops, Linux permission errors, updates, in-game commands, and timezone fixes."
+---
+<div id="hytale-compose-generator" class="not-prose my-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+    <div>
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white m-0">
+        Hytale Docker Compose Generator
+      </h2>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mt-1 mb-0">
+        Configure your server preferences below. Every change updates the URL so you can refresh, bookmark, or share your exact setup.
+      </p>
+    </div>
+    <button
+      type="button"
+      id="hcg-reset-btn"
+      class="self-start sm:self-auto text-xs font-medium px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 transition cursor-pointer">
+      Reset Defaults
+    </button>
+  </div>
+
+  <form
+    id="hcg-compose-form"
+    hx-get="?action=render-compose"
+    hx-trigger="change, keyup delay:200ms from:input"
+    hx-target="#hcg-yaml-output"
+    hx-swap="innerHTML"
+    class="mt-6 flex flex-col gap-6"
+  >
+    <input type="hidden" name="tab" id="hcg-active-tab-input" value="general" />
+
+    <!-- Top: Left-to-Right HTMX Tabs + Fields -->
+    <div class="w-full bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+      <div class="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800 mb-5 -mx-2 px-2" role="tablist">
+        <button type="button" data-tab="general"
+          hx-get="?tab=general" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
+          class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 transition-colors whitespace-nowrap cursor-pointer">
+          1. General
+        </button>
+        <button type="button" data-tab="gameplay"
+          hx-get="?tab=gameplay" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
+          class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors whitespace-nowrap cursor-pointer">
+          2. Gameplay
+        </button>
+        <button type="button" data-tab="network"
+          hx-get="?tab=network" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
+          class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors whitespace-nowrap cursor-pointer">
+          3. Network & QUIC
+        </button>
+        <button type="button" data-tab="storage"
+          hx-get="?tab=storage" hx-target="#hcg-tab-panel-container" hx-swap="innerHTML"
+          class="hcg-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors whitespace-nowrap cursor-pointer">
+          4. Storage & Backups
+        </button>
+      </div>
+
+      <div id="hcg-tab-panel-container"></div>
+    </div>
+
+    <!-- Bottom: Live YAML Output & Actions -->
+    <div class="w-full bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">docker-compose.yml</span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="hcg-copy-yaml-btn"
+            class="text-xs font-medium px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition cursor-pointer">
+            Copy YAML
+          </button>
+          <button
+            type="button"
+            id="hcg-copy-link-btn"
+            class="text-xs font-medium px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition cursor-pointer">
+            Share Link
+          </button>
+          <button
+            type="button"
+            id="hcg-download-btn"
+            class="text-xs font-medium px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer">
+            Download
+          </button>
+        </div>
+      </div>
+
+      <pre class="bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-emerald-300 m-0"><code id="hcg-yaml-output"></code></pre>
+    </div>
+  </form>
+
+  <template id="hcg-tpl-general">
+    <div class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Container Name</label>
+          <input type="text" name="containerName"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Image Tag</label>
+          <input type="text" name="imageTag"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Memory Allocation</label>
+          <select name="memory"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none">
+            <option value="4G">4 GB</option>
+            <option value="6G">6 GB</option>
+            <option value="8G">8 GB (Recommended)</option>
+            <option value="12G">12 GB</option>
+            <option value="16G">16 GB</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Restart Policy</label>
+          <select name="restartPolicy"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none">
+            <option value="unless-stopped">unless-stopped</option>
+            <option value="always">always</option>
+            <option value="on-failure">on-failure</option>
+            <option value="no">no</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">JVM Flags</label>
+        <input type="text" name="javaArgs"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+      </div>
+    </div>
+  </template>
+
+  <template id="hcg-tpl-gameplay">
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Server Name</label>
+        <input type="text" name="serverName"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">MOTD (Message of the Day)</label>
+        <input type="text" name="motd"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Max Players</label>
+          <input type="number" name="maxPlayers" min="1" max="500"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">View Distance (Chunks)</label>
+          <input type="number" name="viewDistance" min="4" max="32"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Authentication Mode</label>
+        <select name="authMode"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none">
+          <option value="authenticated">Authenticated (Default)</option>
+          <option value="offline">Offline / LAN</option>
+        </select>
+      </div>
+    </div>
+  </template>
+
+  <template id="hcg-tpl-network">
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">External UDP Port (QUIC)</label>
+        <input type="number" name="port" min="1024" max="65535"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-0">Hytale uses QUIC over UDP (default port 5520). Ensure UDP is forwarded in your firewall.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">PUID (User ID)</label>
+          <input type="number" name="uid"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">PGID (Group ID)</label>
+          <input type="number" name="gid"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Timezone (TZ)</label>
+        <input type="text" name="timezone"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+      </div>
+    </div>
+  </template>
+
+  <template id="hcg-tpl-storage">
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Host Data Volume Path</label>
+        <input type="text" name="dataPath"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Automated Backups</label>
+        <select name="enableBackup"
+          class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none">
+          <option value="true">Enabled</option>
+          <option value="false">Disabled</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Backup Interval</label>
+          <input type="text" name="backupInterval" placeholder="e.g. 6h"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Max Backups Retained</label>
+          <input type="number" name="maxBackups" min="1" max="100"
+            class="w-full rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none" />
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById("hytale-compose-generator");
+    if (!root) return;
+
+    if (window.htmx) {
+      window.htmx.process(root);
+    }
+
+    var DEFAULTS = {
+      tab: "general",
+      containerName: "hytale-server",
+      imageTag: "latest",
+      restartPolicy: "unless-stopped",
+      memory: "8G",
+      javaArgs: "-XX:+UseG1GC",
+      serverName: "My Hytale Server",
+      motd: "Welcome to Hytale!",
+      port: "5520",
+      maxPlayers: "20",
+      viewDistance: "16",
+      authMode: "authenticated",
+      dataPath: "./hytale-data",
+      timezone: "Europe/Amsterdam",
+      uid: "1000",
+      gid: "1000",
+      enableBackup: "true",
+      backupInterval: "6h",
+      maxBackups: "5"
+    };
+
+    var state = Object.assign({}, DEFAULTS);
+    var initialParams = new URLSearchParams(window.location.search);
+    Object.keys(DEFAULTS).forEach(function (key) {
+      if (initialParams.has(key)) {
+        state[key] = initialParams.get(key);
+      }
+    });
+
+    function syncVisibleInputsToState() {
+      var container = root.querySelector("#hcg-tab-panel-container");
+      container.querySelectorAll("input, select").forEach(function (el) {
+        if (el.name && el.name in state) {
+          state[el.name] = el.value;
+        }
+      });
+    }
+
+    function switchTab(tabName) {
+      syncVisibleInputsToState();
+      state.tab = tabName;
+      renderTab(tabName);
+      updateUrlState();
+      renderComposeOutput();
+    }
+
+    function renderTab(tabName) {
+      var tpl = root.querySelector("#hcg-tpl-" + tabName) || root.querySelector("#hcg-tpl-general");
+      var container = root.querySelector("#hcg-tab-panel-container");
+      container.innerHTML = "";
+      container.appendChild(tpl.content.cloneNode(true));
+
+      container.querySelectorAll("input, select").forEach(function (el) {
+        if (el.name && el.name in state) {
+          el.value = state[el.name];
+        }
+      });
+
+      root.querySelector("#hcg-active-tab-input").value = tabName;
+      root.querySelectorAll(".hcg-tab-btn").forEach(function (btn) {
+        var active = btn.dataset.tab === tabName;
+        btn.classList.toggle("border-indigo-500", active);
+        btn.classList.toggle("text-indigo-600", active);
+        btn.classList.toggle("dark:text-indigo-400", active);
+        btn.classList.toggle("border-transparent", !active);
+        btn.classList.toggle("text-slate-500", !active);
+        btn.classList.toggle("dark:text-slate-400", !active);
+      });
+    }
+
+    function updateUrlState() {
+      var url = new URL(window.location.href);
+      Object.keys(DEFAULTS).forEach(function (key) {
+        url.searchParams.delete(key);
+      });
+      Object.keys(state).forEach(function (key) {
+        var val = state[key];
+        if (key === "tab" || val !== DEFAULTS[key]) {
+          url.searchParams.set(key, val);
+        }
+      });
+      window.history.replaceState({}, "", url);
+    }
+
+    function escapeYamlStr(s) {
+      return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+    }
+
+    function generateYaml() {
+      var lines = [
+        "services:",
+        "  hytale:",
+        "    image: ghcr.io/deinfreu/hytale-server:" + (state.imageTag || "latest"),
+        "    container_name: " + (state.containerName || "hytale-server"),
+        "    restart: " + state.restartPolicy,
+        "    ports:",
+        '      - "' + state.port + ':5520/udp"',
+        "    environment:",
+        "      TZ: " + escapeYamlStr(state.timezone),
+        '      PUID: "' + state.uid + '"',
+        '      PGID: "' + state.gid + '"',
+        '      MEMORY: "' + state.memory + '"',
+        "      JVM_ARGS: " + escapeYamlStr(state.javaArgs),
+        "      SERVER_NAME: " + escapeYamlStr(state.serverName),
+        "      MOTD: " + escapeYamlStr(state.motd),
+        '      MAX_PLAYERS: "' + state.maxPlayers + '"',
+        '      VIEW_DISTANCE: "' + state.viewDistance + '"',
+        "      AUTH_MODE: " + escapeYamlStr(state.authMode)
+      ];
+
+      if (state.enableBackup === "true") {
+        lines.push('      ENABLE_BACKUP: "true"');
+        lines.push("      BACKUP_INTERVAL: " + escapeYamlStr(state.backupInterval));
+        lines.push('      MAX_BACKUPS: "' + state.maxBackups + '"');
+      } else {
+        lines.push('      ENABLE_BACKUP: "false"');
+      }
+
+      lines.push("    volumes:");
+      lines.push("      - " + state.dataPath + ":/data");
+      lines.push("    stdin_open: true");
+      lines.push("    tty: true");
+
+      return lines.join("\n");
+    }
+
+    function renderComposeOutput() {
+      root.querySelector("#hcg-yaml-output").textContent = generateYaml();
+    }
+
+    function flashButton(btn, tempText) {
+      var original = btn.innerText;
+      btn.innerText = tempText;
+      setTimeout(function () {
+        btn.innerText = original;
+      }, 1500);
+    }
+
+    root.addEventListener("htmx:beforeRequest", function (evt) {
+      var triggerElt = evt.detail.elt;
+      if (triggerElt && triggerElt.dataset && triggerElt.dataset.tab) {
+        evt.preventDefault();
+        switchTab(triggerElt.dataset.tab);
+        return;
+      }
+      if (triggerElt && triggerElt.id === "hcg-compose-form") {
+        evt.preventDefault();
+        syncVisibleInputsToState();
+        updateUrlState();
+        renderComposeOutput();
+      }
+    });
+
+    root.querySelectorAll(".hcg-tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    var form = root.querySelector("#hcg-compose-form");
+    form.addEventListener("input", function () {
+      syncVisibleInputsToState();
+      updateUrlState();
+      renderComposeOutput();
+    });
+    form.addEventListener("change", function () {
+      syncVisibleInputsToState();
+      updateUrlState();
+      renderComposeOutput();
+    });
+
+    root.querySelector("#hcg-reset-btn").addEventListener("click", function () {
+      state = Object.assign({}, DEFAULTS);
+      renderTab(state.tab);
+      updateUrlState();
+      renderComposeOutput();
+    });
+
+    root.querySelector("#hcg-copy-yaml-btn").addEventListener("click", function (e) {
+      var btn = e.currentTarget;
+      navigator.clipboard.writeText(generateYaml()).then(function () {
+        flashButton(btn, "Copied!");
+      });
+    });
+
+    root.querySelector("#hcg-copy-link-btn").addEventListener("click", function (e) {
+      var btn = e.currentTarget;
+      navigator.clipboard.writeText(window.location.href).then(function () {
+        flashButton(btn, "Link Copied!");
+      });
+    });
+
+    root.querySelector("#hcg-download-btn").addEventListener("click", function () {
+      var blob = new Blob([generateYaml()], { type: "application/x-yaml" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "docker-compose.yml";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    renderTab(state.tab);
+    renderComposeOutput();
+  })();
+</script>
