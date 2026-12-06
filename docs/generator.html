@@ -17,7 +17,8 @@ description: "Solve common Hytale server container issues — authentication loo
     <button
       type="button"
       id="hcg-reset-btn"
-      class="self-start sm:self-auto text-xs font-medium px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 transition cursor-pointer">
+      class="self-start sm:self-auto text-xs font-medium px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 transition cursor-pointer flex items-center gap-1.5">
+      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>
       Reset
     </button>
   </div>
@@ -61,32 +62,35 @@ description: "Solve common Hytale server container issues — authentication loo
     </div>
 
     <!-- Bottom: Live YAML Output & Actions -->
-    <div class="w-full bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+    <div class="w-full bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm">
+      <div class="flex flex-wrap items-center justify-between p-5 gap-2">
         <span class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">docker-compose.yml</span>
         <div class="flex items-center gap-2">
           <button
             type="button"
             id="hcg-copy-yaml-btn"
-            class="text-xs font-medium px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition cursor-pointer">
+            class="text-xs font-medium px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition cursor-pointer flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" /></svg>
             Copy YAML
           </button>
           <button
             type="button"
             id="hcg-copy-link-btn"
-            class="text-xs font-medium px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition cursor-pointer">
+            class="text-xs font-medium px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition cursor-pointer flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" /></svg>
             Share Link
           </button>
           <button
             type="button"
             id="hcg-download-btn"
-            class="text-xs font-medium px-3 py-1.5 rounded-md bg-[#4593fb] hover:opacity-90 text-white transition cursor-pointer">
+            class="text-xs font-medium px-3 py-1.5 rounded-md bg-[#4593fb] hover:opacity-90 text-white transition cursor-pointer flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
             Download
           </button>
         </div>
       </div>
 
-      <pre class="bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-emerald-300 m-0"><code id="hcg-yaml-output"></code></pre>
+      <pre class="bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-emerald-300 m-0"><code id="hcg-yaml-output" class="block"></code></pre>
     </div>
   </form>
 
@@ -376,46 +380,46 @@ description: "Solve common Hytale server container issues — authentication loo
     function generateYaml() {
       var lines = [
         "services:",
-        "  hytale:",
-        "    image: ghcr.io/deinfreu/hytale-server:" + (state.imageTag || "latest"),
-        "    container_name: " + (state.containerName || "hytale-server"),
-        "    restart: " + state.restartPolicy,
-        "    ports:",
-        '      - "' + state.port + ':5520/udp"',
-        "    environment:",
-        "      TZ: " + escapeYamlStr(state.timezone),
-        '      PUID: "' + state.uid + '"',
-        '      PGID: "' + state.gid + '"',
-        '      MEMORY: "' + state.memory + '"',
-        "      JVM_ARGS: " + escapeYamlStr(state.javaArgs),
-        "      SERVER_NAME: " + escapeYamlStr(state.serverName),
-        "      PROD: " + escapeYamlStr(state.prod),
-        "      DEBUG: " + escapeYamlStr(state.debug),
-        "      HYTALE_PATCHLINE: " + escapeYamlStr(state.patchline),
-        "      HYTALE_MAX_VIEW_RADIUS: " + escapeYamlStr(state.viewDistance),
-        '      HYTALE_MAX_PLAYERS: "' + state.maxPlayers + '"',
-        "      AUTH_MODE: " + escapeYamlStr(state.authMode)
+        "\thytale:",
+        "\t\timage: ghcr.io/deinfreu/hytale-server:" + (state.imageTag || "latest"),
+        "\t\tcontainer_name: " + (state.containerName || "hytale-server"),
+        "\t\trestart: " + state.restartPolicy,
+        "\t\tports:",
+        '\t\t\t- "' + state.port + ':5520/udp"',
+        "\t\tenvironment:",
+        "\t\t\tTZ: " + escapeYamlStr(state.timezone),
+        '\t\t\tPUID: "' + state.uid + '"',
+        '\t\t\tPGID: "' + state.gid + '"',
+        '\t\t\tMEMORY: "' + state.memory + '"',
+        "\t\t\tJVM_ARGS: " + escapeYamlStr(state.javaArgs),
+        "\t\t\tSERVER_NAME: " + escapeYamlStr(state.serverName),
+        "\t\t\tPROD: " + escapeYamlStr(state.prod),
+        "\t\t\tDEBUG: " + escapeYamlStr(state.debug),
+        "\t\t\tHYTALE_PATCHLINE: " + escapeYamlStr(state.patchline),
+        "\t\t\tHYTALE_MAX_VIEW_RADIUS: " + escapeYamlStr(state.viewDistance),
+        '\t\t\tHYTALE_MAX_PLAYERS: "' + state.maxPlayers + '"',
+        "\t\t\tAUTH_MODE: " + escapeYamlStr(state.authMode)
       ];
 
       if (state.password && state.password.trim() !== "") {
-        lines.push("      HYTALE_PASSWORD: " + escapeYamlStr(state.password));
+        lines.push("\t\t\tHYTALE_PASSWORD: " + escapeYamlStr(state.password));
       }
       if (state.motd && state.motd.trim() !== "") {
-        lines.push("      HYTALE_MOTD: " + escapeYamlStr(state.motd));
+        lines.push("\t\t\tHYTALE_MOTD: " + escapeYamlStr(state.motd));
       }
 
       if (state.enableBackup === "true") {
-        lines.push('      ENABLE_BACKUP: "true"');
-        lines.push("      BACKUP_INTERVAL: " + escapeYamlStr(state.backupInterval));
-        lines.push('      MAX_BACKUPS: "' + state.maxBackups + '"');
+        lines.push('\t\t\tENABLE_BACKUP: "true"');
+        lines.push("\t\t\tBACKUP_INTERVAL: " + escapeYamlStr(state.backupInterval));
+        lines.push('\t\t\tMAX_BACKUPS: "' + state.maxBackups + '"');
       } else {
-        lines.push('      ENABLE_BACKUP: "false"');
+        lines.push('\t\t\tENABLE_BACKUP: "false"');
       }
 
-      lines.push("    volumes:");
-      lines.push("      - " + state.dataPath + ":/data");
-      lines.push("    stdin_open: true");
-      lines.push("    tty: true");
+      lines.push("\t\tvolumes:");
+      lines.push("\t\t\t- " + state.dataPath + ":/data");
+      lines.push("\t\tstdin_open: true");
+      lines.push("\t\tty: true");
 
       return lines.join("\n");
     }
