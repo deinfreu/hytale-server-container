@@ -222,7 +222,7 @@ description: "Solve common Hytale server container issues — authentication loo
       timezone: "Europe/Amsterdam",
       uid: "1000",
       gid: "1000",
-      enableBackup: "true",
+      enableBackup: "false",
       backupInterval: "6h",
       maxBackups: "5"
     };
@@ -260,7 +260,7 @@ description: "Solve common Hytale server container issues — authentication loo
 
       var isAdvanced = state.advancedMode === "true";
       container.querySelectorAll("[data-expert-field]").forEach(function (el) {
-        if (isAdvanced) {
+        if (!isAdvanced) {
           el.classList.add("hidden");
         } else {
           el.classList.remove("hidden");
@@ -290,7 +290,7 @@ description: "Solve common Hytale server container issues — authentication loo
       root.querySelector("#hcg-active-tab-input").value = tabName;
       root.querySelectorAll(".hcg-tab-btn").forEach(function (btn) {
         var isExpertTab = btn.dataset.expert === "true";
-        if (isExpertTab && isAdvanced) {
+        if (isExpertTab && !isAdvanced) {
           btn.style.display = "none";
         } else {
           btn.style.display = "";
