@@ -20,7 +20,7 @@ RUN find scripts -type f -name "*.sh" -exec dos2unix {} + && \
     dos2unix entrypoint.sh && chmod -R +x scripts && chmod +x entrypoint.sh
 
 # STAGE 2: Final Runtime
-FROM bellsoft/liberica-openjre-alpine-musl:25 AS runtime
+FROM bellsoft/liberica-openjre-alpine-musl:27 AS runtime
 
 # Build arguments for customizable UID/GID
 ARG UID=1000

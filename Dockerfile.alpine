@@ -23,7 +23,7 @@ RUN find scripts -type f -name "*.sh" -exec dos2unix {} + && \
 
 # JRE flavors (listed as plain FROM lines so Dependabot keeps bumping them)
 FROM eclipse-temurin:25.0.3_9-jre-alpine-3.23 AS runtime-temurin
-FROM bellsoft/liberica-openjre-alpine-musl:25.0.3-11 AS runtime-liberica
+FROM bellsoft/liberica-openjre-alpine-musl:27.0.1.1-5 AS runtime-liberica
 
 # STAGE 2: Final Runtime
 FROM runtime-${JRE}
