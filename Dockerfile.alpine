@@ -1,10 +1,5 @@
 # syntax=docker/dockerfile:1.7
 
-# Alpine image, two JRE flavors from one file:
-#   docker build -f Dockerfile.alpine .                          -> Eclipse Temurin
-#   docker build -f Dockerfile.alpine --build-arg JRE=liberica . -> BellSoft Liberica (smallest)
-ARG JRE=temurin
-
 # The image ships no Hypixel file (Hytale EULA §3.3): the official
 # hytale-downloader and the server are fetched at first start, with the
 # operator's own Hytale account (see scripts/hytale/hytale_downloader.sh).
@@ -22,11 +17,7 @@ RUN find scripts -type f -name "*.sh" -exec dos2unix {} + && \
     dos2unix entrypoint.sh && chmod -R +x scripts && chmod +x entrypoint.sh
 
 # JRE flavors (listed as plain FROM lines so Dependabot keeps bumping them)
-FROM eclipse-temurin:25.0.3_9-jre-alpine-3.23 AS runtime-temurin
-FROM bellsoft/liberica-openjre-alpine-musl:25.0.3-11 AS runtime-liberica
-
-# STAGE 2: Final Runtime
-FROM runtime-${JRE}
+FROM eclipse-temurin:25-jre-alpine-3.24
 
 # Build arguments for customizable UID/GID
 ARG UID=1000
@@ -66,7 +57,7 @@ ENV USER=container \
     HYTALE_TARGET_VERSION="${HYTALE_TARGET_VERSION}"
 
 # Install dependencies
-RUN apk add --no-cache tini su-exec curl iproute2 ca-certificates tzdata jq libc6-compat libstdc++ gcompat 7zip coreutils
+RUN apk add --no-cache tini su-exec curl iproute2-ss ca-certificates tzdata jq libc6-compat libstdc++ gcompat 7zip coreutils
 
 # Install QEMU for x86_64 emulation: Hypixel only ships an x86_64 downloader
 ARG TARGETARCH

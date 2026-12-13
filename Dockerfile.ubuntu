@@ -6,11 +6,9 @@
 
 # --- STAGE 1: Builder (runs on target platform) ---
 # Same base as the runtime so the layer is shared
-FROM eclipse-temurin:25-jre AS builder
+FROM alpine:3.25 AS builder
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    dos2unix && \
-    rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache dos2unix
 
 WORKDIR /build
 
