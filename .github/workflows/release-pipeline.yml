@@ -1,0 +1,265 @@
+name: "Release & Build Pipeline"
+
+# Description: Unified release and build workflow.
+# 1. Prompts for version input (e.g. 1.1.1).
+# 2. Merges staging into main via rebase and creates the git tag.
+# 3. Builds and pushes multi-flavor Docker images simultaneously to GHCR and Docker Hub.
+# 4. Generates markdown changelogs, creates GitHub Release, and sends Discord notification.
+# 5. Synchronizes repository descriptions and image sizes on GitHub & Docker Hub.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (e.g., 1.1.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  prepare_release:
+    name: "🏷️ 1. Prepare & Tag Release"
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.set_version.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git Identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Validate version input
+        id: set_version
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$ ]]; then
+            echo "Error: Version '$VERSION' does not match semver format (e.g., 1.1.1 or 1.1.1-rc.1)"
+            exit 1
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Merge staging into main via rebase
+        run: |
+          git checkout main
+          git pull origin main
+          git checkout staging
+          git rebase main
+          git checkout main
+          git merge staging --ff-only
+          git push origin main
+
+      - name: Create and push git tag
+        run: |
+          TAG="${{ steps.set_version.outputs.version }}"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "$TAG"
+
+  build:
+    name: "🐳 2. Build & Push Images"
+    needs: prepare_release
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os_type: ubuntu
+            dockerfile: Dockerfile.ubuntu
+            tag_suffix: ""
+          - os_type: alpine
+            dockerfile: Dockerfile.alpine
+            tag_suffix: "alpine"
+          - os_type: alpine-liberica
+            dockerfile: Dockerfile.alpine-liberica
+            tag_suffix: "alpine-liberica"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: "${{ needs.prepare_release.outputs.version }}"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4.4.0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4.8.0
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set tag prefix and latest tag
+        id: set_tag
+        run: |
+          if [ -z "${{ matrix.tag_suffix }}" ]; then
+            echo "tag_prefix=" >> $GITHUB_OUTPUT
+            echo "latest_tag=latest" >> $GITHUB_OUTPUT
+          else
+            echo "tag_prefix=${{ matrix.tag_suffix }}-" >> $GITHUB_OUTPUT
+            echo "latest_tag=${{ matrix.tag_suffix }}-latest" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Build & Push Images
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./${{ matrix.dockerfile }}
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/hytale-server:${{ steps.set_tag.outputs.tag_prefix }}${{ needs.prepare_release.outputs.version }}
+            ${{ secrets.DOCKER_HUB_USERNAME }}/hytale-server:${{ steps.set_tag.outputs.tag_prefix }}${{ needs.prepare_release.outputs.version }}
+            ghcr.io/${{ github.repository_owner }}/hytale-server:${{ steps.set_tag.outputs.latest_tag }}
+            ${{ secrets.DOCKER_HUB_USERNAME }}/hytale-server:${{ steps.set_tag.outputs.latest_tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  github_release:
+    name: "🚀 3. GitHub Release & Discord"
+    needs: [prepare_release, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: "${{ needs.prepare_release.outputs.version }}"
+          fetch-depth: 0
+
+      - name: Get previous tag or initial commit
+        id: previoustag
+        run: |
+          CURRENT_TAG="${{ needs.prepare_release.outputs.version }}"
+          PREVIOUS_TAG=$(git tag --sort=-v:refname | grep -A1 "$CURRENT_TAG" | tail -n1 || true)
+          if [ -z "$PREVIOUS_TAG" ] || [ "$PREVIOUS_TAG" = "$CURRENT_TAG" ]; then
+            PREVIOUS_TAG=$(git rev-list --max-parents=0 HEAD)
+          fi
+          echo "previous_tag=$PREVIOUS_TAG" >> $GITHUB_OUTPUT
+
+      - name: Generate changelog and contributors
+        id: changelog
+        run: |
+          PREVIOUS_TAG="${{ steps.previoustag.outputs.previous_tag }}"
+          CURRENT_TAG="${{ needs.prepare_release.outputs.version }}"
+          
+          RELEASE_BODY=$(./scripts/generate-release-notes.sh "$PREVIOUS_TAG" "$CURRENT_TAG")
+          
+          {
+            echo 'body<<EOF'
+            echo "$RELEASE_BODY"
+            echo 'EOF'
+          } >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: "${{ needs.prepare_release.outputs.version }}"
+          name: "${{ needs.prepare_release.outputs.version }}"
+          body: ${{ steps.changelog.outputs.body }}
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Send Discord Notification via cURL
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RELEASE_NAME: "${{ needs.prepare_release.outputs.version }}"
+          RELEASE_BODY: ${{ steps.changelog.outputs.body }}
+          RELEASE_URL: https://github.com/${{ github.repository }}/releases/tag/${{ needs.prepare_release.outputs.version }}
+        run: |
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          PAYLOAD=$(jq -n \
+            --arg username "Github Release" \
+            --arg avatar_url "https://avatars.githubusercontent.com/u/49069598?v=4&size=64" \
+            --arg content "I have just released a new version. Version: $RELEASE_NAME is now online!" \
+            --arg title "Release $RELEASE_NAME • Changelog & Source Code" \
+            --arg url "$RELEASE_URL" \
+            --arg description "$RELEASE_BODY" \
+            --arg timestamp "$TIMESTAMP" \
+            '{
+              username: $username,
+              avatar_url: $avatar_url,
+              content: $content,
+              embeds: [{
+                author: {
+                  name: "GitHub",
+                  url: "https://github.com",
+                  icon_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
+                },
+                title: $title,
+                url: $url,
+                description: $description,
+                color: 3447003,
+                image: {
+                  url: "https://raw.githubusercontent.com/deinfreu/hytale-server-container/main/assets/images/logo_dark.png"
+                },
+                footer: {
+                  text: "deinfreu/hytale-server-container",
+                  icon_url: "https://avatars.githubusercontent.com/u/49069598?v=4"
+                },
+                timestamp: $timestamp
+              }]
+            }')
+
+          curl -H "Content-Type: application/json" \
+               -X POST \
+               -d "$PAYLOAD" \
+               "$DISCORD_WEBHOOK_URL"
+
+  sync_metadata:
+    name: "🔄 4. Sync Metadata"
+    needs: [prepare_release, github_release]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: 📏 Get Actual Image Size
+        id: get_info
+        run: |
+          TOKEN=$(curl -s -H "Content-Type: application/json" -X POST -d '{"username": "${{ secrets.DOCKER_HUB_USERNAME }}", "password": "${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}"}' https://hub.docker.com/v2/users/login/ | jq -r .token)
+          JSON_DATA=$(curl -s -H "Authorization: JWT ${TOKEN}" "https://hub.docker.com/v2/repositories/${{ secrets.DOCKER_HUB_USERNAME }}/hytale-server/tags/latest-alpine-liberica")
+          
+          SIZE_BYTES=$(echo "$JSON_DATA" | jq -r '.full_size')
+          SIZE_MB=$(echo "$SIZE_BYTES" | awk '{printf "%.1f", $1 / 1048576}')
+          
+          GH_DESC="Lightweight, user-friendly Hytale server Docker container. 📦 Tiny ${SIZE_MB}MB footprint, ARM64 support, secure non-root execution, in-game updates, webiste, and comprehensive documentation."
+          DH_DESC="Hytale server Docker container. 📦 Tiny ${SIZE_MB}MB, ARM64, non-root, updates, documentation & website."
+
+          echo "GITHUB_DESC=$GH_DESC" >> $GITHUB_OUTPUT
+          echo "DOCKER_DESC=$DH_DESC" >> $GITHUB_OUTPUT
+
+      - name: 🐙 Update GitHub Repository Description
+        run: |
+          curl -X PATCH \
+            -H "Authorization: token ${{ secrets.MY_REPO_PAT }}" \
+            -H "Accept: application/vnd.github.v3+json" \
+            https://api.github.com/repos/${{ github.repository }} \
+            -d "{\"description\":\"${{ steps.get_info.outputs.GITHUB_DESC }}\"}"
+
+      - name: 📝 Update Docker Hub README & Short Description
+        uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
+          repository: ${{ secrets.DOCKER_HUB_USERNAME }}/hytale-server
+          short-description: ${{ steps.get_info.outputs.DOCKER_DESC }}
+          readme-filepath: DOCKERHUB.md
+          enable-url-completion: true
