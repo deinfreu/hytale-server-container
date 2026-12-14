@@ -22,7 +22,7 @@ RUN find scripts -type f -name "*.sh" -exec dos2unix {} + && \
 
 # --- STAGE 2: Final Runtime ---
 # JRE only: the server never compiles anything at runtime
-FROM eclipse-temurin:25-jdk
+FROM eclipse-temurin:27-jdk
 
 # Build arguments for customizable UID/GID
 ARG UID=1000

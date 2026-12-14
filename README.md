@@ -1,3 +1,7 @@
+> [!WARNING]
+> **Notice (14 December 2026):** 
+> At the moment, only the `:latest` tag is working. The `:latest-alpine` and `:latest-alpine-liberica` tags are not working starting from version `0.9` and above. Slikey mentioned on Twitter that Hytale switched to Java 27, and I am actively working on a fix.
+
 <div align="center" width="100%">
 
 [![GitHub Release](https://img.shields.io/github/v/release/deinfreu/hytale-server-container?style=for-the-badge&logo=github&logoColor=white&color=blue)](https://github.com/deinfreu/hytale-server-container/releases/latest)

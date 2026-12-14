@@ -17,7 +17,7 @@ RUN find scripts -type f -name "*.sh" -exec dos2unix {} + && \
     dos2unix entrypoint.sh && chmod -R +x scripts && chmod +x entrypoint.sh
 
 # JRE flavors (listed as plain FROM lines so Dependabot keeps bumping them)
-FROM eclipse-temurin:25-jre-alpine-3.24
+FROM eclipse-temurin:27-jdk-alpine
 
 # Build arguments for customizable UID/GID
 ARG UID=1000

@@ -14,9 +14,9 @@ updates:
       - "dependencies"
     ignore:
       - dependency-name: "eclipse-temurin"
-        versions: ["< 25", "> 25"]
+        versions: ["< 27", "> 27"]
       - dependency-name: "bellsoft/liberica-openjre-alpine-musl"
-        versions: ["< 25", "> 25"]
+        versions: ["< 27", "> 27"]
 
   # 📝 Ruby (Jekyll docs) updates
   - package-ecosystem: "bundler"
